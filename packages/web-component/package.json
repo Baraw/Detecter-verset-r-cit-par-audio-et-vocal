@@ -1,0 +1,30 @@
+{
+  "name": "@quran-aligner/web-component",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.declarations.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@quran-aligner/browser": "0.1.0",
+    "@quran-aligner/shared": "0.1.0",
+    "beercss": "4.0.23"
+  },
+  "devDependencies": {
+    "vite": "8.1.5",
+    "typescript": "5.9.3"
+  }
+}

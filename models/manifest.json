@@ -1,0 +1,36 @@
+{
+  "id": "tilawa-fastconformer-v0.2.0",
+  "version": "0.2.0",
+  "modelVersion": "fastconformer-full-mixed",
+  "sampleRate": 16000,
+  "blankId": 1024,
+  "license": "CC-BY-4.0",
+  "upstream": "https://github.com/yazinsai/tilawa/releases/tag/v0.2.0",
+  "files": [
+    {
+      "name": "fastconformer_full_mixed.onnx",
+      "url": "https://github.com/yazinsai/tilawa/releases/download/v0.2.0/fastconformer_full_mixed.onnx",
+      "required": true
+    },
+    {
+      "name": "vocab.json",
+      "url": "https://github.com/yazinsai/tilawa/releases/download/v0.2.0/vocab.json",
+      "required": true
+    },
+    {
+      "name": "quran_ctc_tokens.json",
+      "url": "https://github.com/yazinsai/tilawa/releases/download/v0.2.0/quran_ctc_tokens.json",
+      "required": true
+    },
+    {
+      "name": "quran.json",
+      "url": "https://github.com/yazinsai/tilawa/releases/download/v0.2.0/quran.json",
+      "required": true
+    },
+    {
+      "name": "export_metadata.json",
+      "url": "https://github.com/yazinsai/tilawa/releases/download/v0.2.0/export_metadata.json",
+      "required": false
+    }
+  ]
+}

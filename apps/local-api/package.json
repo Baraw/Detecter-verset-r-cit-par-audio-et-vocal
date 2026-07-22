@@ -1,0 +1,27 @@
+{
+  "name": "@quran-aligner/local-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsup --config tsup.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@quran-aligner/core": "0.1.0",
+    "@quran-aligner/shared": "0.1.0",
+    "@tilawa/core": "0.1.0",
+    "onnxruntime-node": "1.27.0",
+    "fastify": "5.10.0",
+    "@fastify/multipart": "10.1.0",
+    "@fastify/cors": "11.3.0"
+  },
+  "devDependencies": {
+    "tsup": "8.5.1",
+    "tsx": "4.23.1",
+    "typescript": "5.9.3",
+    "@types/node": "24.0.0"
+  }
+}

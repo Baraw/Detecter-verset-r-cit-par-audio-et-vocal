@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.1.0",
+  "downloadedAt": "2026-07-22T17:13:24.327Z",
+  "models": [
+    {
+      "id": "recitation-segmenter-v2",
+      "repository": "obadx/recitation-segmenter-v2",
+      "revision": "main",
+      "license": "MIT",
+      "destination": "recitation-segmenter-v2",
+      "targets": [
+        "standalone",
+        "local-api"
+      ],
+      "purpose": "Segmentation spécialisée des pauses et unités de récitation coranique.",
+      "directory": "recitation-segmenter-v2"
+    },
+    {
+      "id": "whisper-quran-base-source",
+      "repository": "tarteel-ai/whisper-base-ar-quran",
+      "revision": "main",
+      "license": "Apache-2.0",
+      "destination": "whisper-quran-base-source",
+      "targets": [
+        "local-api-source"
+      ],
+      "purpose": "Source Transformers convertie localement en CTranslate2 pour Faster-Whisper.",
+      "includeFiles": [
+        "added_tokens.json",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "normalizer.json",
+        "preprocessor_config.json",
+        "pytorch_model.bin",
+        "special_tokens_map.json",
+        "tokenizer_config.json",
+        "vocab.json",
+        "README.md"
+      ],
+      "directory": "whisper-quran-base-source"
+    }
+  ]
+}

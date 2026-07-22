@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Détection et horodatage local des versets coraniques dans un audio.">
+  <title>Quran Audio Aligner</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+<body>
+  <header class="fixed responsive">
+    <nav>
+      <h6 class="max">Quran Audio Aligner</h6>
+      <button class="circle transparent" id="historyButton" title="Historique des analyses et benchmarks"><i>history</i><span id="historyCount" class="badge hide">0</span></button>
+      <button class="circle transparent" id="themeButton" title="Changer le thème"><i>dark_mode</i></button>
+    </nav>
+  </header>
+
+  <main class="responsive">
+    <div class="large-space"></div>
+
+    <article class="large-padding">
+      <div class="row">
+        <div class="max">
+          <h4>Horodatage local des versets</h4>
+          <p>L’audio reste sur votre appareil. Le serveur fournit uniquement les fichiers statiques et le modèle.</p>
+        </div>
+        <span class="chip" id="modelStatus"><i>downloading</i><span>Modèle à vérifier</span></span>
+      </div>
+
+      <nav class="tabs feature-tabs" role="tablist" aria-label="Fonction principale">
+        <button type="button" class="transparent active" data-feature-tab="alignment" role="tab" aria-selected="true">
+          <i>graphic_eq</i><span>Analyser un audio</span>
+        </button>
+        <button type="button" class="transparent" data-feature-tab="voice-search" role="tab" aria-selected="false">
+          <i>mic</i><span>Recherche vocale</span>
+        </button>
+      </nav>
+
+      <div id="alignmentWorkspace">
+
+      <nav class="tabs mode-tabs" role="tablist" aria-label="Mode d’affichage">
+        <button type="button" class="transparent active" data-mode-tab="simple" role="tab" aria-selected="true">
+          <i>auto_awesome</i><span>Simple</span>
+        </button>
+        <button type="button" class="transparent" data-mode-tab="advanced" role="tab" aria-selected="false">
+          <i>tune</i><span>Avancé</span>
+        </button>
+      </nav>
+
+      <section id="formSection">
+        <div id="audioDropZone" class="field margin primary-container round padding audio-upload" role="button" tabindex="0" aria-controls="audioFile" aria-describedby="audioFileHelp">
+          <input id="audioFile" class="audio-file-input" type="file" accept=".mp3,.wav,.m4a,.ogg,.webm,.opus,.aac,audio/*">
+          <div class="row responsive">
+            <i class="extra">upload_file</i>
+            <div class="max">
+              <strong id="audioFilePrompt">Cliquez ici pour ajouter votre fichier audio</strong>
+              <p id="audioFileHelp" class="small no-margin">(MP3, WAV, M4A, OGG, WebM, Opus ou AAC — 35 Mo et 15 minutes maximum)</p>
+              <div id="audioFileDetails" class="small top-margin hide" aria-live="polite"></div>
+            </div>
+            <i>add_circle</i>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="s12 m4">
+            <div class="field label border">
+              <select id="searchMode">
+                <option value="automatic">Automatique — tout le Coran</option>
+                <option value="single-surah">Une seule sourate</option>
+                <option value="restricted-surahs">Sourates autorisées</option>
+                <option value="restricted-ranges">Plages de versets</option>
+                <option value="known-sequence">Séquence attendue</option>
+              </select>
+              <label>Mode de recherche</label>
+            </div>
+          </div>
+          <div class="s12 m4">
+            <div class="field label border">
+              <input id="surahs" placeholder="1, 36, 55">
+              <label>Sourate(s)</label>
+              <span class="helper">Numéros séparés par des virgules.</span>
+            </div>
+          </div>
+          <div class="s12 m4">
+            <div class="field label border">
+              <input id="ranges" placeholder="2:255-257, 36:1-12">
+              <label>Plages attendues</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="advanced-only hide">
+          <div class="grid">
+            <div class="s12 m3">
+              <div class="field label border">
+                <select id="analysisBackend">
+                  <option value="browser" selected>Navigateur local</option>
+                  <option value="local-api">API locale — IA supplémentaires</option>
+                </select>
+                <label>Exécution</label>
+              </div>
+            </div>
+            <div class="s12 m6">
+              <div class="field label border">
+                <input id="localApiEndpoint" value="http://127.0.0.1:17863">
+                <label>Adresse de l’API locale</label>
+                <span class="helper">Nécessaire pour Faster-Whisper et la recherche vocale.</span>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <button type="button" id="checkLocalApiButton" class="border responsive"><i>lan</i><span>Tester l’API</span></button>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <select id="precision">
+                  <option value="fast">Rapide</option>
+                  <option value="balanced" selected>Équilibré</option>
+                  <option value="precise">Précis</option>
+                </select>
+                <label>Précision</label>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <select id="engineMode">
+                  <option value="tilawa">Tilawa seul</option>
+                  <option value="tilawa-segmented" selected>Tilawa + segmentation adaptative</option>
+                  <option value="hybrid">Hybride avec secours optionnels</option>
+                  <option value="maximum-local">Maximum local</option>
+                </select>
+                <label>Moteur d’analyse</label>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <select id="sequenceStrategy">
+                  <option value="free">Libre</option>
+                  <option value="continuous" selected>Récitation continue</option>
+                  <option value="salah">Ṣalāh</option>
+                </select>
+                <label>Contexte séquentiel</label>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <input id="expectedSurahCount" type="number" min="1" max="114">
+                <label>Nombre de sourates attendu</label>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <input id="minimumConfidence" type="number" min="0" max="1" step="0.01" value="0.50">
+                <label>Confiance minimale</label>
+              </div>
+            </div>
+            <div class="s12 m3">
+              <div class="field label border">
+                <input id="inferenceConfidence" type="number" min="0" max="1" step="0.01" value="0.65">
+                <label>Confiance des déductions</label>
+              </div>
+            </div>
+          </div>
+          <div class="row wrap">
+            <label class="checkbox"><input id="enableInference" type="checkbox" checked><span>Déduire les lacunes séquentielles</span></label>
+            <label class="checkbox"><input id="allowBacktracking" type="checkbox" checked><span>Autoriser les retours en arrière</span></label>
+            <label class="checkbox"><input id="includeRawEvidence" type="checkbox"><span>Inclure les preuves brutes</span></label>
+            <label class="checkbox"><input id="trimSilence" type="checkbox" checked><span>Masquer les silences et le bruit stable avant l’inférence</span></label>
+            <label class="checkbox"><input id="adaptiveActivity" type="checkbox" checked><span>Seuil de bruit adaptatif</span></label>
+            <label class="checkbox"><input id="enableRescue" type="checkbox" checked><span>Ré-analyser les portions inconnues</span></label>
+            <label class="checkbox"><input id="sameAyahBridge" type="checkbox" checked><span>Relier les portions du même verset</span></label>
+            <label class="checkbox"><input id="specialPhrases" type="checkbox" checked><span>Détecter les formules de la ṣalāh</span></label>
+            <label class="checkbox"><input id="useQuranCom" type="checkbox"><span>Essayer Quran.com pour l’affichage</span></label>
+          </div>
+          <details class="border vertical-margin padding small-blur">
+            <summary><i>graphic_eq</i><span class="max">Optimisation audio</span><i class="details-arrow">expand_more</i></summary>
+            <div class="grid">
+              <div class="s12 m4 field label border">
+                <input id="silenceThreshold" type="number" min="0.0001" max="0.1" step="0.0005" value="0.004">
+                <label>Seuil RMS du silence</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="minimumSilenceSeconds" type="number" min="0.25" max="10" step="0.25" value="0.75">
+                <label>Silence minimal à couper (s)</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="activityPaddingSeconds" type="number" min="0" max="3" step="0.05" value="0.65">
+                <label>Marge autour de la parole (s)</label>
+              </div>
+            </div>
+          </details>
+          <details open class="border vertical-margin padding small-blur">
+            <summary><i>model_training</i><span class="max">Secours, segmentation et alignement</span><i class="details-arrow">expand_more</i></summary>
+            <div class="grid">
+              <div class="s12 m4 field label border">
+                <input id="rescueScales" value="7,10,16">
+                <label>Fenêtres multi-échelles (secondes)</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <select id="recitationSegmenter">
+                  <option value="off">Désactivé</option>
+                  <option value="heuristic" selected>Heuristique adaptative intégrée</option>
+                  <option value="external">Modèle externe si installé</option>
+                </select>
+                <label>Segmentateur de récitation</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <select id="forcedAlignment">
+                  <option value="off" selected>Désactivé</option>
+                  <option value="groups">Groupes de versets</option>
+                  <option value="all">Tous les versets</option>
+                </select>
+                <label>Alignement CTC final</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <select id="whisperFallback">
+                  <option value="off" selected>Whisper désactivé</option>
+                  <option value="faster-whisper-local">Faster-Whisper Quran — API locale</option>
+                </select>
+                <label>Secours Whisper</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="whisperBeamSize" type="number" min="1" max="10" step="1" value="5">
+                <label>Beam Faster-Whisper</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="noiseMarginDb" type="number" min="2" max="20" step="0.5" value="7.5">
+                <label>Marge au-dessus du bruit (dB)</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="noisePercentile" type="number" min="0.02" max="0.45" step="0.01" value="0.18">
+                <label>Percentile du bruit</label>
+              </div>
+            </div>
+            <div class="row wrap">
+              <label class="checkbox"><input id="whisperWordTimestamps" type="checkbox" checked><span>Timestamps mot à mot</span></label>
+              <label class="checkbox"><input id="whisperVadFilter" type="checkbox" checked><span>VAD Silero de Faster-Whisper</span></label>
+            </div>
+          </details>
+          <details class="border vertical-margin padding small-blur">
+            <summary><i>menu_book</i><span class="max">Configuration Quran.com facultative</span><i class="details-arrow">expand_more</i></summary>
+            <div class="grid">
+              <div class="s12 m8 field label border">
+                <input id="quranApiTemplate" value="https://api.quran.com/api/v4/quran/verses/uthmani?verse_key={key}">
+                <label>URL modèle</label>
+              </div>
+              <div class="s12 m4 field label border">
+                <input id="quranApiToken" type="password">
+                <label>Jeton éventuel</label>
+              </div>
+            </div>
+          </details>
+
+          <article class="border vertical-margin padding small-blur benchmark-launcher">
+            <div class="row responsive">
+              <i class="extra">experiment</i>
+              <div class="max">
+                <h6>Benchmark sur cet audio</h6>
+                <p class="small">Compare cinq profils réellement distincts. Les tests de composants sont facultatifs et partent tous d’Équilibré — continu pour mesurer un seul changement à la fois.</p>
+              </div>
+              <button type="button" id="benchmarkButton" class="secondary" disabled><i>play_circle</i><span>Lancer le benchmark sélectionné</span></button>
+            </div>
+
+            <div class="row wrap benchmark-selection">
+              <label class="checkbox"><input id="benchmarkUsageProfiles" type="checkbox" checked><span>Profils d’usage</span></label>
+              <label class="checkbox"><input id="benchmarkComponents" type="checkbox"><span>Comparer les modules et composants</span></label>
+            </div>
+
+            <details id="benchmarkModuleOptions" class="border vertical-margin padding small-blur hide">
+              <summary><i>account_tree</i><span class="max">Composants à comparer à Équilibré — continu</span><i class="details-arrow">expand_more</i></summary>
+              <p class="small">Chaque test ne modifie qu’un composant. Les modules externes restent décochés par défaut car ils ne sont utiles que si leur adaptateur est réellement relié au moteur.</p>
+              <div class="grid benchmark-module-grid">
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="adaptive-vad" checked><span>VAD et bruit adaptatif</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="strict-surah-lock" checked><span>Verrou strict de sourate</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="multi-scale-rescue" checked><span>Secours multi-échelles</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="salah-state-machine" checked><span>Machine à états ṣalāh</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="forced-alignment"><span>Alignement CTC</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="global-rescue-search"><span>Recherche globale après échec local</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="external-recitation-segmenter"><span>Recitation Segmenter V2 — optionnel</span></label>
+                <label class="s12 m6 checkbox"><input type="checkbox" data-benchmark-module="whisper-quran"><span>Faster-Whisper Quran — API locale</span></label>
+              </div>
+            </details>
+
+            <progress id="benchmarkProgressBar" value="0" max="100"></progress>
+            <p id="benchmarkProgressText" class="small">Le benchmark par profils est sélectionné. Active les composants seulement quand tu souhaites mesurer leur coût marginal.</p>
+          </article>
+
+          <section id="benchmarkResults" class="hide">
+            <article class="border vertical-margin padding small-blur">
+              <div class="row responsive">
+                <div class="max">
+                  <h5>Comparatif du benchmark</h5>
+                  <p class="small">Le score équilibré donne 78 % de poids à la qualité estimée et 22 % à la vitesse. Les détails indiquent le coût réel de chaque module.</p>
+                </div>
+                <button type="button" id="copyBenchmarkButton" class="border" disabled title="Copier un rapport structuré à coller dans ChatGPT"><i>content_copy</i><span>Copier pour analyse</span></button>
+                <span id="benchmarkBestResult" class="chip"><i>hourglass_top</i><span>En attente</span></span>
+              </div>
+              <div class="responsive-table benchmark-table">
+                <table class="border">
+                  <thead>
+                    <tr>
+                      <th>Rang</th><th>Type</th><th>Profil / composant</th><th>État</th>
+                      <th>Score</th><th>Qualité</th><th>Vitesse</th><th>Couverture</th>
+                      <th>Confiance</th><th>Détectés</th><th>Déduits</th><th>Sauts</th>
+                      <th>Temps</th><th>Temps réel</th><th>Détails</th>
+                    </tr>
+                  </thead>
+                  <tbody id="benchmarkTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <div class="row wrap">
+          <button id="analyzeButton" disabled><i>graphic_eq</i><span>Analyser</span></button>
+          <button id="cancelButton" class="border" disabled><i>stop</i><span>Annuler</span></button>
+          <button id="exportButton" class="border" disabled><i>download</i><span>Exporter JSON</span></button>
+        </div>
+
+        <progress id="progressBar" value="0" max="100"></progress>
+        <p id="progressText" class="small">Prêt.</p>
+        <section class="advanced-only hide procedure-panel" aria-live="polite">
+          <div class="row">
+            <h6 class="max">Journal détaillé de l’analyse</h6>
+            <button type="button" id="clearProcedureLog" class="circle small transparent" title="Effacer le journal"><i>delete_sweep</i></button>
+          </div>
+          <div id="procedureLog" class="procedure-log" tabindex="0"></div>
+        </section>
+      </section>
+      </div>
+
+      <section id="voiceSearchWorkspace" class="hide voice-search-workspace">
+        <article class="border vertical-margin padding small-blur">
+          <div class="row responsive">
+            <i class="extra">record_voice_over</i>
+            <div class="max">
+              <h5>Recherche vocale d’un verset</h5>
+              <p class="small">Récite un verset complet ou seulement quelques mots. Compare Faster-Whisper Quran avec la reconnaissance arabe native du navigateur.</p>
+            </div>
+            <span id="voiceApiStatus" class="chip"><i>lan</i><span>API à vérifier</span></span>
+          </div>
+
+          <div class="row wrap voice-engine-options">
+            <label class="checkbox"><input id="voiceUseBrowserRecognition" type="checkbox"><span>Mode navigateur natif ar-SA — sans notre API ni Whisper</span></label>
+            <label class="checkbox"><input id="voiceFastMode" type="checkbox" checked><span>Mode API rapide — beam 1, sans timestamps mot à mot</span></label>
+            <label class="checkbox"><input id="voiceTrimBoundarySilence" type="checkbox" checked><span>Couper les silences au début et à la fin</span></label>
+            <label class="checkbox"><input id="voiceAutoStopSilence" type="checkbox" checked><span>Arrêter après environ 1,1 s de silence</span></label>
+            <label class="checkbox"><input id="voiceWordTimestamps" type="checkbox"><span>Timestamps mot à mot — plus lent</span></label>
+          </div>
+
+          <div class="grid">
+            <div class="s12 m6 field label border">
+              <input id="voiceApiEndpoint" value="http://127.0.0.1:17863">
+              <label>Adresse de l’API locale</label>
+            </div>
+            <div class="s12 m3 field label border">
+              <input id="voiceSearchSurahs" placeholder="Ex. 2, 36">
+              <label>Limiter aux sourates</label>
+            </div>
+            <div class="s12 m3 field label border">
+              <input id="voiceSearchResultCount" type="number" min="1" max="20" value="8">
+              <label>Nombre de résultats</label>
+            </div>
+            <div class="s12 m3 field label border">
+              <input id="voiceSearchMaxSeconds" type="number" min="3" max="60" value="15">
+              <label>Durée maximale (s)</label>
+            </div>
+            <div class="s12 m3 field label border">
+              <input id="voiceSearchBeamSize" type="number" min="1" max="10" value="1">
+              <label>Beam</label>
+            </div>
+            <div class="s12 m6 row wrap">
+              <button type="button" id="voiceCheckApiButton" class="border"><i>health_and_safety</i><span>Tester l’API</span></button>
+              <button type="button" id="voiceStartButton"><i>mic</i><span>Commencer à réciter</span></button>
+              <button type="button" id="voiceStopButton" class="secondary" disabled><i>stop_circle</i><span>Arrêter et rechercher</span></button>
+            </div>
+          </div>
+
+          <div class="field label border vertical-margin">
+            <input id="voiceSearchFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.opus,.aac">
+            <label>Ou tester avec un court fichier audio — API Faster-Whisper uniquement</label>
+          </div>
+          <button type="button" id="voiceAnalyzeFileButton" class="border" disabled><i>audio_file</i><span>Analyser ce fichier</span></button>
+          <progress id="voiceSearchProgress" value="0" max="100"></progress>
+          <p id="voiceSearchStatus" class="small">Prêt.</p>
+        </article>
+
+        <section id="voiceSearchResults" class="hide">
+          <article class="border vertical-margin padding small-blur">
+            <div class="row"><i>subtitles</i><h6 class="max">Transcription reconnue</h6><span id="voiceSearchRuntime" class="chip"></span></div>
+            <div id="voiceTranscript" class="arabic large-padding primary-container round"></div>
+            <p id="voiceSearchTiming" class="small"></p>
+          </article>
+          <article class="border vertical-margin padding small-blur">
+            <h6>Versets les plus proches</h6>
+            <div class="responsive-table">
+              <table class="border">
+                <thead><tr><th>Rang</th><th>Référence</th><th>Score</th><th>Passage</th><th>Position</th></tr></thead>
+                <tbody id="voiceSearchTableBody"></tbody>
+              </table>
+            </div>
+            <details class="border vertical-margin padding small-blur">
+              <summary><i>data_object</i><span class="max">Résultat JSON et timestamps des mots</span><i class="details-arrow">expand_more</i></summary>
+              <pre id="voiceSearchJson"></pre>
+            </details>
+          </article>
+        </section>
+      </section>
+    </article>
+
+    <section id="resultSection" class="hide">
+      <div class="grid">
+        <article class="s12 m3">
+          <h6 id="detectedCount">0</h6>
+          <p>Versets détectés</p>
+        </article>
+        <article class="s12 m3">
+          <h6 id="inferredCount">0</h6>
+          <p>Versets déduits</p>
+        </article>
+        <article class="s12 m3">
+          <h6 id="confidenceValue">0 %</h6>
+          <p>Confiance moyenne</p>
+        </article>
+        <article class="s12 m3">
+          <h6 id="processingTime">0 s</h6>
+          <p>Temps de calcul</p>
+        </article>
+      </div>
+
+      <article>
+        <h5>Lecture synchronisée</h5>
+        <audio id="audioPlayer" controls class="responsive"></audio>
+        <div id="activeVerse" class="center-align large-padding">
+          <p>Sélectionnez un instant de l’audio.</p>
+        </div>
+      </article>
+
+      <article class="advanced-only hide">
+        <div class="row">
+          <h5 class="max">Chronologie détaillée</h5>
+          <span class="chip"><span id="backendValue">—</span></span>
+        </div>
+        <div class="responsive-table">
+          <table class="border">
+            <thead>
+              <tr>
+                <th>#</th><th>Type</th><th>Sourate</th><th>Verset(s)</th>
+                <th>Début</th><th>Fin</th><th>Durée</th><th>Confiance</th>
+                <th>Source</th><th>Frontière</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="advanced-only hide">
+        <h5>JSON</h5>
+        <pre id="jsonOutput"></pre>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="editDialog">
+    <h5>Modifier le segment</h5>
+    <input type="hidden" id="editSegmentId">
+    <div class="field label border"><input id="editStart" type="number" min="0" step="0.001"><label>Début</label></div>
+    <div class="field label border"><input id="editEnd" type="number" min="0" step="0.001"><label>Fin</label></div>
+    <div class="field label border"><input id="editReference" placeholder="36:5 ou 36:5-7"><label>Référence</label></div>
+    <nav class="right-align">
+      <button class="transparent link" data-dialog-close>Annuler</button>
+      <button id="saveEditButton">Enregistrer</button>
+    </nav>
+  </dialog>
+
+
+  <dialog id="historyDialog" class="history-dialog">
+    <div class="row">
+      <i>history</i><h5 class="max">Historique</h5>
+      <button type="button" class="circle transparent" data-dialog-close title="Fermer"><i>close</i></button>
+    </div>
+    <p class="small">Les résultats, paramètres et journaux sont conservés localement dans IndexedDB. Les fichiers audio ne sont jamais enregistrés.</p>
+    <div id="historyList" class="history-list"></div>
+    <nav class="right-align">
+      <button type="button" id="clearHistoryButton" class="border"><i>delete_sweep</i><span>Effacer l’historique</span></button>
+      <button type="button" data-dialog-close><span>Fermer</span></button>
+    </nav>
+  </dialog>
+
+  <div id="fileSnackbar" class="snackbar" role="status" aria-live="polite">
+    <i>check_circle</i>
+    <span id="fileSnackbarText">Fichier audio ajouté.</span>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

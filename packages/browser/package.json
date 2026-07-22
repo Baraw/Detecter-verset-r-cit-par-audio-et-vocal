@@ -1,0 +1,35 @@
+{
+  "name": "@quran-aligner/browser",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.declarations.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@quran-aligner/core": "0.1.0",
+    "@quran-aligner/shared": "0.1.0",
+    "@tilawa/core": "0.1.0",
+    "onnxruntime-web": "1.27.0",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@ffmpeg/util": "0.12.2",
+    "@ffmpeg/core": "0.12.10"
+  },
+  "devDependencies": {
+    "vite": "8.1.5",
+    "typescript": "5.9.3"
+  }
+}

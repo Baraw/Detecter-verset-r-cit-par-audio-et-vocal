@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quran-aligner.local/schemas/analyze-options.schema.json",
+  "title": "AnalyzeOptions",
+  "type": "object",
+  "required": [
+    "searchMode"
+  ],
+  "properties": {
+    "searchMode": {
+      "enum": [
+        "automatic",
+        "single-surah",
+        "restricted-surahs",
+        "known-sequence",
+        "restricted-ranges"
+      ]
+    },
+    "surah": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 114
+    },
+    "surahs": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 114
+      },
+      "uniqueItems": true
+    },
+    "ranges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "surah",
+          "fromAyah",
+          "toAyah"
+        ],
+        "properties": {
+          "surah": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 114
+          },
+          "fromAyah": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toAyah": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "expectedSurahCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 114
+    },
+    "precision": {
+      "enum": [
+        "fast",
+        "balanced",
+        "precise"
+      ]
+    },
+    "repetitionMode": {
+      "enum": [
+        "merge",
+        "preserve",
+        "first-only"
+      ]
+    },
+    "allowBacktracking": {
+      "type": "boolean"
+    },
+    "maxAyahsPerSharedInterval": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "includeCandidates": {
+      "type": "boolean"
+    },
+    "includeRawEvidence": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

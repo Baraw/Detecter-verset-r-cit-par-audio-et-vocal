@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<body>
+  <input id="audio" type="file" accept="audio/*">
+  <button id="analyze">Analyser</button>
+  <pre id="output"></pre>
+
+  <script type="module">
+    import { QuranAligner } from "../../packages/browser/dist/index.js";
+
+    const aligner = await QuranAligner.create({
+      modelBaseUrl: "../../apps/standalone/public/models/",
+      runtimeBaseUrl: "../../apps/standalone/public/ort/",
+      ffmpegBaseUrl: "../../apps/standalone/public/ffmpeg/",
+      backend: "auto"
+    });
+
+    document.querySelector("#analyze").onclick = async () => {
+      const file = document.querySelector("#audio").files[0];
+      const result = await aligner.analyze(file, { searchMode: "automatic" });
+      document.querySelector("#output").textContent = JSON.stringify(result, null, 2);
+    };
+  </script>
+</body>
+</html>

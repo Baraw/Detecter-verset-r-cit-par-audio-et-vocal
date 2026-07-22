@@ -1,0 +1,129 @@
+main { padding-bottom: 4rem; }
+audio.responsive { width: 100%; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.responsive-table { overflow-x: auto; }
+#activeVerse { min-height: 9rem; }
+#activeVerse .arabic { direction: rtl; font-size: 1.8rem; line-height: 2.2; }
+.hide { display: none !important; }
+
+.mode-tabs { margin-block: 1rem; }
+.mode-tabs button { border-radius: 0; min-width: 9rem; }
+.mode-tabs button.active {
+  border-bottom: .2rem solid var(--primary);
+  color: var(--primary);
+  background: var(--secondary-container);
+}
+
+.procedure-panel { margin-top: 1rem; }
+.procedure-log {
+  height: 16rem;
+  overflow: auto;
+  padding: .75rem 1rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: .75rem;
+  background: var(--surface-container-low);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.procedure-log p { margin: 0 0 .35rem; }
+.procedure-log .phase { font-weight: 700; }
+.procedure-log .time { opacity: .7; }
+.nowrap { white-space: nowrap; }
+
+.audio-upload {
+  cursor: pointer;
+  min-height: 7rem;
+  transition: transform .15s ease, box-shadow .15s ease, outline-color .15s ease;
+  outline: .1rem dashed var(--outline);
+  outline-offset: -.35rem;
+}
+.audio-upload:hover,
+.audio-upload:focus-visible,
+.audio-upload.audio-upload-dragging {
+  transform: translateY(-.08rem);
+  box-shadow: var(--elevate1);
+  outline-color: var(--primary);
+}
+.audio-upload.audio-upload-ready {
+  outline-style: solid;
+  outline-color: var(--primary);
+}
+.audio-file-input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#audioFileDetails .chip { max-width: 100%; }
+#audioFileDetails .chip:first-child { overflow-wrap: anywhere; }
+
+details > summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  cursor: pointer;
+  user-select: none;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::marker { content: ""; }
+.details-arrow { transition: transform .2s ease; }
+details[open] > summary .details-arrow { transform: rotate(180deg); }
+details > .grid { margin-top: 1rem; }
+
+.benchmark-launcher { background: var(--surface-container-low); }
+.benchmark-table { max-height: 42rem; overflow: auto; }
+.benchmark-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-container); }
+.benchmark-details { min-width: 22rem; max-width: 38rem; }
+.benchmark-details summary { min-width: 8rem; }
+.benchmark-details pre { max-height: 18rem; font-size: .72rem; }
+.error-text { color: var(--error); }
+
+.history-dialog { width: min(62rem, calc(100vw - 2rem)); max-width: none; }
+.history-list { max-height: min(65vh, 48rem); overflow: auto; padding-inline: .25rem; }
+#historyButton { position: relative; }
+#historyButton .badge { position: absolute; inset-block-start: -.25rem; inset-inline-end: -.25rem; }
+
+.benchmark-selection {
+  margin-block: 1rem;
+  padding-block: .5rem;
+  border-top: 1px solid var(--outline-variant);
+}
+.benchmark-module-grid { margin-top: .75rem; }
+.benchmark-metrics-grid,
+.benchmark-delta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .55rem;
+  margin-block: .75rem;
+}
+.benchmark-metrics-grid > span,
+.benchmark-delta-grid > span {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: .65rem;
+  background: var(--surface-container-low);
+}
+.benchmark-details table.compact td { padding-block: .35rem; }
+#copyBenchmarkButton { white-space: nowrap; }
+
+.feature-tabs { margin-block: 1rem; }
+.feature-tabs button { border-radius: 0; min-width: 11rem; }
+.feature-tabs button.active {
+  border-bottom: .2rem solid var(--primary);
+  color: var(--primary);
+  background: var(--primary-container);
+}
+.voice-search-workspace { margin-top: 1rem; }
+#voiceTranscript { direction: rtl; font-size: 1.65rem; line-height: 2.1; min-height: 5rem; }
+#voiceSearchProgress:not([value]) { animation: voice-progress-pulse 1.2s ease-in-out infinite; }
+#voiceSearchTableBody .arabic { direction: rtl; font-size: 1.15rem; line-height: 1.8; min-width: 18rem; }
+@keyframes voice-progress-pulse { 50% { opacity: .45; } }

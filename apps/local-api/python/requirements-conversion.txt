@@ -1,0 +1,4 @@
+-r requirements.txt
+transformers[torch]>=4.46,<5
+sentencepiece>=0.2,<1
+safetensors>=0.4,<1

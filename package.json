@@ -1,0 +1,47 @@
+{
+  "name": "quran-audio-aligner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "assets:model": "node scripts/download-model-assets.mjs",
+    "assets:runtime": "node scripts/copy-runtime-assets.mjs",
+    "assets": "npm run assets:runtime && npm run assets:model && npm run assets:optional-models && npm run assets:ffmpeg && npm run assets:faster-whisper",
+    "build": "npm run clean && npm run verify:source && npm run assets && npm run build -w @quran-aligner/shared && npm run build -w @quran-aligner/core && npm run verify:workspace && npm run build -w @quran-aligner/browser && npm run build -w @quran-aligner/web-component && npm run build -w @quran-aligner/local-client && npm run build -w @quran-aligner/standalone && npm run build -w @quran-aligner/local-api && npm run build:mark",
+    "dev": "npm run dev -w @quran-aligner/standalone",
+    "dev:api": "npm run dev -w @quran-aligner/local-api",
+    "test": "npm run test -w @quran-aligner/core",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "package:release": "node scripts/package-release.mjs",
+    "verify:workspace": "node scripts/verify-workspace-build.mjs",
+    "verify:source": "node scripts/verify-source-tree.mjs",
+    "assets:optional-models": "node scripts/download-optional-model-assets.mjs",
+    "assets:faster-whisper": "node scripts/setup-faster-whisper.mjs",
+    "assets:ffmpeg": "node scripts/setup-local-ffmpeg.mjs",
+    "build:mark": "node scripts/write-build-state.mjs",
+    "launch": "node scripts/launch-local.mjs",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "tsx": "4.23.1",
+    "tsup": "8.5.1",
+    "vite": "8.1.5",
+    "vitest": "4.1.10",
+    "@types/node": "24.0.0"
+  },
+  "overrides": {
+    "onnxruntime-node": {
+      "adm-zip": "0.6.0"
+    },
+    "esbuild": "0.28.1"
+  }
+}

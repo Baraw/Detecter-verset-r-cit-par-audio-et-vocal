@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quran-aligner.local/schemas/alignment-result.schema.json",
+  "title": "AlignmentResult",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "engineVersion",
+    "modelVersion",
+    "audio",
+    "options",
+    "segments",
+    "summary",
+    "warnings",
+    "processing"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "engineVersion": {
+      "type": "string"
+    },
+    "modelVersion": {
+      "type": "string"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "ayah",
+              "ayah-group",
+              "special",
+              "unmatched"
+            ]
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

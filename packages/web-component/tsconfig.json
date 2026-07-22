@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": "../..",
+    "paths": {
+      "@quran-aligner/browser": ["packages/browser/src/index.ts"],
+      "@quran-aligner/core": ["packages/core/src/index.ts"],
+      "@quran-aligner/shared": ["packages/shared/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
+}
